@@ -1,0 +1,308 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ */
+
+package com.mycompany.kosdigital;
+
+/**
+ *
+ * @author LENOVO THINKPAD
+ */
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import java.awt.*;
+
+public class KosDigital extends JFrame {
+
+    JTextField txtNama, txtKamar, txtHarga, txtCari;
+    JComboBox<String> cmbStatus;
+    JTable tabel;
+    DefaultTableModel model;
+    TableRowSorter<DefaultTableModel> sorter;
+
+    public KosDigital() {
+
+        setTitle("KOS DIGITAL - Aplikasi Pengelolaan Kos");
+        setSize(900, 600);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        // HEADER
+        JPanel header = new JPanel();
+        header.setBackground(new Color(30, 80, 140));
+        header.setPreferredSize(new Dimension(900, 75));
+
+        JLabel judul = new JLabel("KOS DIGITAL");
+        judul.setForeground(Color.WHITE);
+        judul.setFont(new Font("Arial", Font.BOLD, 28));
+
+        header.add(judul);
+        add(header, BorderLayout.NORTH);
+
+        // FORM INPUT
+        JPanel form = new JPanel(new GridLayout(5, 2, 10, 10));
+        form.setBorder(BorderFactory.createTitledBorder(
+                "Data Penghuni Kos"));
+
+        txtNama = new JTextField();
+        txtKamar = new JTextField();
+        txtHarga = new JTextField();
+
+        cmbStatus = new JComboBox<>(
+                new String[]{"Lunas", "Belum Lunas"});
+
+        form.add(new JLabel("Nama Penghuni"));
+        form.add(txtNama);
+
+        form.add(new JLabel("Nomor Kamar"));
+        form.add(txtKamar);
+
+        form.add(new JLabel("Harga Sewa"));
+        form.add(txtHarga);
+
+        form.add(new JLabel("Status Pembayaran"));
+        form.add(cmbStatus);
+
+        JButton btnTambah = new JButton("Tambah");
+        JButton btnEdit = new JButton("Edit");
+        JButton btnHapus = new JButton("Hapus");
+        JButton btnBersih = new JButton("Bersihkan");
+
+        form.add(btnTambah);
+        form.add(btnEdit);
+        form.add(btnHapus);
+        form.add(btnBersih);
+
+        // TABEL DATA
+        model = new DefaultTableModel(
+                new String[]{
+                    "Nama Penghuni",
+                    "Nomor Kamar",
+                    "Harga Sewa",
+                    "Status Pembayaran"
+                }, 0);
+
+        tabel = new JTable(model);
+        tabel.setRowHeight(25);
+
+        sorter = new TableRowSorter<>(model);
+        tabel.setRowSorter(sorter);
+
+        JScrollPane scroll = new JScrollPane(tabel);
+
+        JPanel tengah = new JPanel(new BorderLayout(10, 10));
+        tengah.setBorder(BorderFactory.createEmptyBorder(
+                10, 10, 10, 10));
+
+        tengah.add(form, BorderLayout.NORTH);
+        tengah.add(scroll, BorderLayout.CENTER);
+
+        // PENCARIAN
+        JPanel pencarian = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        txtCari = new JTextField(25);
+        JButton btnCari = new JButton("Cari");
+
+        pencarian.add(new JLabel("Cari Penghuni:"));
+        pencarian.add(txtCari);
+        pencarian.add(btnCari);
+
+        tengah.add(pencarian, BorderLayout.SOUTH);
+
+        add(tengah, BorderLayout.CENTER);
+
+        // TOMBOL TAMBAH
+        btnTambah.addActionListener(e -> tambahData());
+
+        // TOMBOL EDIT
+        btnEdit.addActionListener(e -> editData());
+
+        // TOMBOL HAPUS
+        btnHapus.addActionListener(e -> hapusData());
+
+        // TOMBOL BERSIHKAN
+        btnBersih.addActionListener(e -> bersihkan());
+
+        // TOMBOL CARI
+        btnCari.addActionListener(e -> cariData());
+
+        // KLIK TABEL UNTUK MEMILIH DATA
+        tabel.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int baris = tabel.getSelectedRow();
+
+                if (baris >= 0) {
+                    int row = tabel.convertRowIndexToModel(baris);
+
+                    txtNama.setText(model.getValueAt(row, 0).toString());
+                    txtKamar.setText(model.getValueAt(row, 1).toString());
+                    txtHarga.setText(model.getValueAt(row, 2).toString());
+                    cmbStatus.setSelectedItem(
+                            model.getValueAt(row, 3).toString());
+                }
+            }
+        });
+
+        setVisible(true);
+    }
+
+    // TAMBAH DATA
+    private void tambahData() {
+
+        if (txtNama.getText().trim().isEmpty()
+                || txtKamar.getText().trim().isEmpty()
+                || txtHarga.getText().trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Semua data harus diisi!");
+
+            return;
+        }
+
+        try {
+            long harga = Long.parseLong(txtHarga.getText());
+
+            if (harga <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Harga harus lebih dari 0!");
+                return;
+            }
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+                if (model.getValueAt(i, 1).toString()
+                        .equalsIgnoreCase(txtKamar.getText().trim())) {
+                    JOptionPane.showMessageDialog(this,
+                            "Nomor kamar sudah digunakan!");
+                    return;
+                }
+            }
+
+            model.addRow(new Object[]{
+                txtNama.getText().trim(),
+                txtKamar.getText().trim(),
+                harga,
+                cmbStatus.getSelectedItem()
+            });
+
+            bersihkan();
+
+            JOptionPane.showMessageDialog(this,
+                    "Data penghuni berhasil ditambahkan!");
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Harga harus berupa angka!");
+        }
+    }
+
+    // EDIT DATA
+    private void editData() {
+
+        int baris = tabel.getSelectedRow();
+
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data yang ingin diedit!");
+            return;
+        }
+
+        try {
+            long harga = Long.parseLong(txtHarga.getText());
+
+            if (harga <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Harga harus lebih dari 0!");
+                return;
+            }
+
+            int row = tabel.convertRowIndexToModel(baris);
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+                if (i != row && model.getValueAt(i, 1).toString()
+                        .equalsIgnoreCase(txtKamar.getText().trim())) {
+                    JOptionPane.showMessageDialog(this,
+                            "Nomor kamar sudah digunakan!");
+                    return;
+                }
+            }
+
+            model.setValueAt(txtNama.getText().trim(), row, 0);
+            model.setValueAt(txtKamar.getText().trim(), row, 1);
+            model.setValueAt(harga, row, 2);
+            model.setValueAt(cmbStatus.getSelectedItem(), row, 3);
+
+            bersihkan();
+
+            JOptionPane.showMessageDialog(this,
+                    "Data berhasil diperbarui!");
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Harga harus berupa angka!");
+        }
+    }
+
+    // HAPUS DATA
+    private void hapusData() {
+
+        int baris = tabel.getSelectedRow();
+
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data yang ingin dihapus!");
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin menghapus data ini?",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION);
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+
+            int row = tabel.convertRowIndexToModel(baris);
+            model.removeRow(row);
+
+            bersihkan();
+
+            JOptionPane.showMessageDialog(this,
+                    "Data berhasil dihapus!");
+        }
+    }
+
+    // BERSIHKAN FORM
+    private void bersihkan() {
+
+        txtNama.setText("");
+        txtKamar.setText("");
+        txtHarga.setText("");
+        cmbStatus.setSelectedIndex(0);
+
+        tabel.clearSelection();
+    }
+
+    // PENCARIAN DATA
+    private void cariData() {
+
+        String keyword = txtCari.getText().trim();
+
+        if (keyword.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(
+                    RowFilter.regexFilter(
+                            "(?i)" + java.util.regex.Pattern.quote(keyword)));
+        }
+    }
+
+    // PROGRAM UTAMA
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+            new KosDigital();
+        });
+    }
+}
